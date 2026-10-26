@@ -173,6 +173,7 @@ are usually referred to by a Cisco-assigned "type" code:
 - [`passlib.hash.cisco_type7`](passlib.hash.cisco_type7.md)
 - [`passlib.hash.cisco_type8`](passlib.hash.cisco_type8.md)
 - [`passlib.hash.cisco_type9`](passlib.hash.cisco_type9.md)
+- [`passlib.hash.cisco_convoluted_type9`](passlib.hash.cisco_convoluted_type9.md)
 
 - [`md5_crypt`](passlib.hash.md5_crypt.md) -- "Type 5" hashes are actually just the standard
   Unix MD5-Crypt hash, the format is identical.
@@ -185,6 +186,9 @@ are usually referred to by a Cisco-assigned "type" code:
 
 - [`cisco_type9`](passlib.hash.cisco_type9.md) -- "Type 9" hashes
   are based on scrypt.
+
+- [`cisco_convoluted_type9`](passlib.hash.cisco_convoluted_type9.md) --
+  "convoluted Type 9" hashes (`$14$`) are Type 9 hashes of a Type 5 hash.
 
 **Cisco PIX & ASA**
 
