@@ -136,6 +136,8 @@ nav:
     - msdcc2: api/passlib.hash.msdcc2.md
   - Cisco Hashes:
     - cisco_type7: api/passlib.hash.cisco_type7.md
+    - cisco_type8: api/passlib.hash.cisco_type8.md
+    - cisco_type9: api/passlib.hash.cisco_type9.md
     - cisco_pix: api/passlib.hash.cisco_pix.md
     - cisco_asa: api/passlib.hash.cisco_asa.md
   - Other Hashes:

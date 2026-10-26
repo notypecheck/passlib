@@ -171,6 +171,8 @@ The following hashes are used in various places on Cisco IOS, and
 are usually referred to by a Cisco-assigned "type" code:
 
 - [`passlib.hash.cisco_type7`](passlib.hash.cisco_type7.md)
+- [`passlib.hash.cisco_type8`](passlib.hash.cisco_type8.md)
+- [`passlib.hash.cisco_type9`](passlib.hash.cisco_type9.md)
 
 - [`md5_crypt`](passlib.hash.md5_crypt.md) -- "Type 5" hashes are actually just the standard
   Unix MD5-Crypt hash, the format is identical.
@@ -178,11 +180,11 @@ are usually referred to by a Cisco-assigned "type" code:
 - [`cisco_type7`](passlib.hash.cisco_type7.md) -- "Type 7" isn't actually a hash,
   but a reversible encoding designed to obscure passwords from idle view.
 
-- "Type 8" hashes are based on PBKDF2-HMAC-SHA256;
-  but not currently supported by passlib (`#87`).
+- [`cisco_type8`](passlib.hash.cisco_type8.md) -- "Type 8" hashes
+  are based on PBKDF2-HMAC-SHA256.
 
-- "Type 9" hashes are based on scrypt;
-  but not currently supported by passlib (`#87`).
+- [`cisco_type9`](passlib.hash.cisco_type9.md) -- "Type 9" hashes
+  are based on scrypt.
 
 **Cisco PIX & ASA**
 
