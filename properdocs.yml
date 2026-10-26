@@ -144,6 +144,7 @@ nav:
     - django_std: api/passlib.hash.django_std.md
     - grub_pbkdf2_sha512: api/passlib.hash.grub_pbkdf2_sha512.md
     - hex_digests: api/passlib.hash.hex_digests.md
+    - junos9: api/passlib.hash.junos9.md
     - plaintext: api/passlib.hash.plaintext.md
   - Internal Modules:
     - passlib.crypto: api/passlib.crypto.md

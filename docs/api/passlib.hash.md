@@ -218,6 +218,7 @@ in one of the above categories:
 - [`passlib.hash.django_std`](passlib.hash.django_std.md)
 - [`passlib.hash.grub_pbkdf2_sha512`](passlib.hash.grub_pbkdf2_sha512.md)
 - [`passlib.hash.hex_digests`](passlib.hash.hex_digests.md)
+- [`passlib.hash.junos9`](passlib.hash.junos9.md)
 - [`passlib.hash.plaintext`](passlib.hash.plaintext.md)
 
 [^openldap]: OpenLDAP homepage - <http://www.openldap.org/>.
