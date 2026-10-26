@@ -149,6 +149,7 @@ not seen outside those specific contexts:
 - [`passlib.hash.mysql323`](passlib.hash.mysql323.md)
 - [`passlib.hash.mysql41`](passlib.hash.mysql41.md)
 - [`passlib.hash.postgres_md5`](passlib.hash.postgres_md5.md)
+- [`passlib.hash.postgres_scram_sha256`](passlib.hash.postgres_scram_sha256.md)
 - [`passlib.hash.oracle10`](passlib.hash.oracle10.md)
 - [`passlib.hash.oracle11`](passlib.hash.oracle11.md)
 
