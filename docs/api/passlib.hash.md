@@ -198,6 +198,7 @@ they occur in.  The following are known & handled by passlib:
 
 - [`passlib.hash.cisco_pix`](passlib.hash.cisco_pix.md)
 - [`passlib.hash.cisco_asa`](passlib.hash.cisco_asa.md)
+- [`passlib.hash.cisco_asa_pbkdf2`](passlib.hash.cisco_asa_pbkdf2.md)
 
 - [`cisco_pix`](passlib.hash.cisco_pix.md) -- PIX "encrypted" hashes
   use a simple unsalted MD5-based algorithm.
@@ -209,9 +210,8 @@ they occur in.  The following are known & handled by passlib:
   are the same as `passlib.hash.nthash`,
   except that they use base64 encoding rather than hexadecimal.
 
-- ASA 9.5 added support for "pbkdf2" hashes
-  (based on PBKDF2-HMAC-SHA512); which aren't currently supported
-  by passlib (`#87`).
+- [`cisco_asa_pbkdf2`](passlib.hash.cisco_asa_pbkdf2.md) -- ASA "pbkdf2" hashes
+  are based on PBKDF2-HMAC-SHA512.
 
 ## Other Hashes
 
