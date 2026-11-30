@@ -13,7 +13,8 @@ from passlib._logging import logger
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
-    from typing import Self
+
+    from typing_extensions import Self
 
 from passlib import exc, registry
 from passlib.context import CryptContext

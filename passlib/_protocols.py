@@ -4,9 +4,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from typing import Self
-
-    from typing_extensions import Buffer
+    from typing_extensions import Buffer, Self
 
 
 class HashLike(Protocol):

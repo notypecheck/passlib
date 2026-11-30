@@ -9,7 +9,7 @@ maintainers = [
     { name = "Noel", email = "notypecheck@gmail.com" },
 ]
 dependencies = []
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 readme = "README.md"
 license = "BSD-3-Clause"
 keywords = [
@@ -38,6 +38,8 @@ classifiers = [
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -117,6 +119,8 @@ include = [
 ]
 
 [tool.uv]
+# The library supports 3.9+, but the dev tooling (tox, pytest, mypy, ...) needs 3.11+.
+environments = ["python_version >= '3.11'"]
 package = true
 default-groups = "all"
 exclude-dependencies = ["mkdocs"]
@@ -162,7 +166,7 @@ DEP004 = [
 
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py39"  # keep in sync with requires-python
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -226,7 +230,7 @@ addopts = "-W error::Warning"
 
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.10"  # lowest version mypy supports; requires-python is 3.9
 
 follow_imports = "normal"
 ignore_missing_imports = false
