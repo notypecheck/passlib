@@ -9,7 +9,7 @@ maintainers = [
     { name = "Noel", email = "notypecheck@gmail.com" },
 ]
 dependencies = []
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 readme = "README.md"
 license = "BSD-3-Clause"
 keywords = [
@@ -38,6 +38,8 @@ classifiers = [
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -68,29 +70,30 @@ totp = [
 
 [dependency-groups]
 dev = [
-    "tox>=4.67.4",
-    "tox-uv>=1.37.2",
+    "tox>=4.30.3",
+    "tox-uv>=1.28.1",
 ]
 lint = [
-    "deptry>=0.25.1",
-    "mypy>=2.4.1",
-    "ruff>=0.17.3",
+    "deptry>=0.23.1",
+    "mypy>=1.19.1",
+    "ruff>=0.17.6",
+]
+
+docs = [
+    "griffe-typingdoc>=0.3.0",
+    "mkdocs-materialx>=10.2.3",
+    "mkdocstrings[python]>=0.30.1",
+    "properdocs>=1.6.7",
 ]
 test = [
-    "coverage>=7.17.0",
-    "django>=5.0.0",
-    "django-stubs>=5.0.0",
-    "pytest>=9.2.0",
+    "coverage>=7.10.7",
+    "django<5.0.0",
+    "django-stubs<5.0.0",
+    "pytest>=8.4.2",
     "pytest-archon>=0.0.7",
     "pytest-cov>=7.1.0",
     "pytest-xdist>=3.8.0",
-    "typeguard>=4.6.0",
-]
-docs = [
-    "griffe-typingdoc>=0.3.2",
-    "mkdocs-materialx>=10.2.2",
-    "mkdocstrings[python]>=0.26",
-    "properdocs>=1.6.7",
+    "typeguard>=4.5.2",
 ]
 
 [build-system]
@@ -162,7 +165,7 @@ DEP004 = [
 
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py39"
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -226,7 +229,7 @@ addopts = "-W error::Warning"
 
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.9"
 
 follow_imports = "normal"
 ignore_missing_imports = false
