@@ -95,6 +95,7 @@ nav:
     - bcrypt: api/passlib.hash.bcrypt.md
     - sha256_crypt: api/passlib.hash.sha256_crypt.md
     - sha512_crypt: api/passlib.hash.sha512_crypt.md
+    - yescrypt: api/passlib.hash.yescrypt.md
     - unix_disabled: api/passlib.hash.unix_disabled.md
     - md5_crypt: api/passlib.hash.md5_crypt.md
     - sha1_crypt: api/passlib.hash.sha1_crypt.md

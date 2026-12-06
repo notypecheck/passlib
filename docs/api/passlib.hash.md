@@ -38,6 +38,7 @@ They all follow the modular crypt format.
 - [`passlib.hash.bcrypt`](passlib.hash.bcrypt.md)
 - [`passlib.hash.sha256_crypt`](passlib.hash.sha256_crypt.md)
 - [`passlib.hash.sha512_crypt`](passlib.hash.sha512_crypt.md)
+- [`passlib.hash.yescrypt`](passlib.hash.yescrypt.md)
 
 Special note should be made of the following fallback helper,
 which is not an actual hash scheme, but implements the "disabled account marker"

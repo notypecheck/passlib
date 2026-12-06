@@ -31,6 +31,7 @@ _handler_test_modules = [
     "test_handlers_django",
     "test_handlers_pbkdf2",
     "test_handlers_scrypt",
+    "test_handlers_yescrypt",
 ]
 
 
@@ -78,7 +79,7 @@ def get_handler_case(scheme):
 
 #: hashes which there may not be a backend available for,
 #: and get_handler_case() may (correctly) throw a MissingBackendError
-conditionally_available_hashes = ["argon2", "bcrypt", "bcrypt_sha256"]
+conditionally_available_hashes = ["argon2", "bcrypt", "bcrypt_sha256", "yescrypt"]
 
 
 class apr_md5_crypt_test(HandlerCase):
