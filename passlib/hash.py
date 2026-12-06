@@ -101,6 +101,7 @@ if False:
     from passlib.handlers.sha2_crypt import sha256_crypt, sha512_crypt
     from passlib.handlers.sun_md5_crypt import sun_md5_crypt
     from passlib.handlers.windows import bsd_nthash, lmhash, msdcc, msdcc2, nthash
+    from passlib.handlers.yescrypt import yescrypt
 # ----------------------------------------------------
 # end autocomplete hack
 # ----------------------------------------------------

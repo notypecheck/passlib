@@ -147,6 +147,7 @@ and indicates which operating systems offer native support:
 <tr><td><code>passlib.hash.bsd_nthash</code></td><td><code>$3$</code></td><td></td><td>y</td><td></td><td></td><td></td></tr>
 <tr><td><code>passlib.hash.sha256_crypt</code></td><td><code>$5$</code></td><td>y</td><td>8.3+</td><td></td><td></td><td>y</td></tr>
 <tr><td><code>passlib.hash.sha512_crypt</code></td><td><code>$6$</code></td><td>y</td><td>8.3+</td><td></td><td></td><td>y</td></tr>
+<tr><td><code>passlib.hash.yescrypt</code></td><td><code>$y$</code></td><td>y</td><td></td><td></td><td></td><td></td></tr>
 <tr><td><code>passlib.hash.sun_md5_crypt</code></td><td><code>$md5$</code>, <code>$md5,</code></td><td></td><td></td><td></td><td></td><td>y</td></tr>
 <tr><td><code>passlib.hash.sha1_crypt</code></td><td><code>$sha1$</code></td><td></td><td></td><td>y</td><td></td><td></td></tr>
 </tbody>
