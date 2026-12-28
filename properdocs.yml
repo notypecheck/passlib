@@ -127,6 +127,7 @@ nav:
     - mysql323: api/passlib.hash.mysql323.md
     - mysql41: api/passlib.hash.mysql41.md
     - postgres_md5: api/passlib.hash.postgres_md5.md
+    - postgres_scram_sha256: api/passlib.hash.postgres_scram_sha256.md
     - oracle10: api/passlib.hash.oracle10.md
     - oracle11: api/passlib.hash.oracle11.md
   - Windows Hashes:
