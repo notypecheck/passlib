@@ -1,11 +1,14 @@
 """Password hashes used by Postgres for the pg_authid table"""
 
+from __future__ import annotations
+
 import re
 import stringprep
 import unicodedata
 from base64 import b64decode, b64encode
 from binascii import Error as _BinAsciiError
 from hashlib import md5, sha256
+from typing import Any, Callable, cast
 
 import passlib.utils.handlers as uh
 from passlib.crypto.digest import compile_hmac, pbkdf2_hmac
@@ -42,7 +45,7 @@ class postgres_md5(uh.HasUserContext, uh.StaticHandler):
         return md5(secret + user).hexdigest()
 
 
-_PROHIBITED = (
+_PROHIBITED: tuple[Callable[[str], bool], ...] = (
     stringprep.in_table_a1,
     stringprep.in_table_c21_c22,
     stringprep.in_table_c3,
@@ -55,7 +58,7 @@ _PROHIBITED = (
 )
 
 
-def _pg_saslprep(secret):
+def _pg_saslprep(secret: str | bytes) -> bytes:
     """Normalize a password as Postgres's pg_saslprep() does.
 
     This differs from :func:`passlib.utils.saslprep`: C.1.2 is mapped before
@@ -123,24 +126,24 @@ class postgres_scram_sha256(  # type: ignore[misc]
     .. versionadded:: 1.10
     """
 
-    name = "postgres_scram_sha256"
-    setting_kwds = ("salt", "salt_size", "rounds")
-    ident = "SCRAM-SHA-256$"
-    checksum_size = 64
+    name: str = "postgres_scram_sha256"
+    setting_kwds: tuple[str, ...] = ("salt", "salt_size", "rounds")
+    ident: str = "SCRAM-SHA-256$"
+    checksum_size: int = 64
 
-    default_salt_size = 16
+    default_salt_size: int = 16
 
-    default_rounds = 4096
-    min_rounds = 1
-    max_rounds = 2**31 - 1
-    rounds_cost = "linear"
+    default_rounds: int = 4096
+    min_rounds: int = 1
+    max_rounds: int = 2**31 - 1
+    rounds_cost: str = "linear"
 
-    _hash_regex = re.compile(
+    _hash_regex: re.Pattern[str] = re.compile(
         r"^SCRAM-SHA-256\$([1-9][0-9]*):([A-Za-z0-9+/=]*)\$([A-Za-z0-9+/=]+):([A-Za-z0-9+/=]+)$"
     )
 
     @classmethod
-    def from_string(cls, hash):
+    def from_string(cls, hash: Any, **context: object) -> postgres_scram_sha256:
         hash = to_native_str(hash, "ascii", "hash")
         if not hash.startswith(cls.ident):
             raise uh.exc.InvalidHashError(cls)
@@ -149,7 +152,7 @@ class postgres_scram_sha256(  # type: ignore[misc]
             raise uh.exc.MalformedHashError(cls)
         rounds, salt, stored_key, server_key = m.groups()
         try:
-            salt = b64decode(salt, validate=True)
+            raw_salt = b64decode(salt, validate=True)
             checksum = b64decode(stored_key, validate=True) + b64decode(
                 server_key, validate=True
             )
@@ -157,15 +160,18 @@ class postgres_scram_sha256(  # type: ignore[misc]
             raise uh.exc.MalformedHashError(cls)
         if len(checksum) != 64:
             raise uh.exc.MalformedHashError(cls)
-        return cls(rounds=int(rounds), salt=salt, checksum=checksum)
+        return cls(rounds=int(rounds), salt=raw_salt, checksum=checksum)
 
-    def to_string(self):
-        salt = bascii_to_str(b64encode(self.salt))
-        stored_key = bascii_to_str(b64encode(self.checksum[:32]))
-        server_key = bascii_to_str(b64encode(self.checksum[32:]))
+    def to_string(self) -> str:
+        checksum = cast("bytes", self.checksum)
+        salt = bascii_to_str(b64encode(cast("bytes", self.salt)))
+        stored_key = bascii_to_str(b64encode(checksum[:32]))
+        server_key = bascii_to_str(b64encode(checksum[32:]))
         return f"SCRAM-SHA-256${self.rounds}:{salt}${stored_key}:{server_key}"
 
-    def _calc_checksum(self, secret):
-        salted = pbkdf2_hmac("sha256", _pg_saslprep(secret), self.salt, self.rounds)
+    def _calc_checksum(self, secret: str | bytes) -> bytes:
+        salt = cast("bytes", self.salt)
+        rounds = cast("int", self.rounds)
+        salted = pbkdf2_hmac("sha256", _pg_saslprep(secret), salt, rounds)
         hmac = compile_hmac("sha256", salted)
         return sha256(hmac(b"Client Key")).digest() + hmac(b"Server Key")
