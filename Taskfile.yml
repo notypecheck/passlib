@@ -45,6 +45,14 @@ tasks:
     cmds:
       - "{{.RUNNER}} pytest -n auto --cov"
 
+  test-docker:
+    desc: Run tests in a Docker container
+    vars:
+      IMAGE: '{{.IMAGE | default "passlib-test"}}'
+    cmds:
+      - docker build -f Dockerfile.test -t {{.IMAGE}} .
+      - docker run --rm {{.IMAGE}} {{.PYTEST_ARGS}}
+
   all:
     desc: Run the standard set of checks performed in CI
     cmds:
