@@ -1,8 +1,11 @@
 """passlib.handlers.yescrypt - yescrypt, through libxcrypt"""
 
+from __future__ import annotations
+
 import ctypes
 import ctypes.util
 import functools
+from typing import Any, cast
 
 import passlib.utils.handlers as uh
 from passlib.utils import to_bytes, to_unicode
@@ -12,12 +15,12 @@ __all__ = [
     "yescrypt",
 ]
 
-IDENT = "$y$"
+IDENT: str = "$y$"
 
 #: The parameter field libxcrypt's crypt_gensalt() makes for each cost, 1 to 11:
 #: yescrypt's flavor, N and r. Cost 5 (``j9T``, N=4096, r=32) takes 16 MiB, and
 #: each step up doubles the memory and the time.
-COST_PARAMS = (
+COST_PARAMS: tuple[str, ...] = (
     "j75",
     "j85",
     "j7T",
@@ -30,20 +33,26 @@ COST_PARAMS = (
     "jET",
     "jFT",
 )
-_PARAMS_COST = {params: cost for cost, params in enumerate(COST_PARAMS, 1)}
+_PARAMS_COST: dict[str, int] = {
+    params: cost for cost, params in enumerate(COST_PARAMS, 1)
+}
 
 #: libxcrypt refuses passphrases of CRYPT_MAX_PASSPHRASE_SIZE (512) bytes or more.
-MAX_SECRET_SIZE = 511
+MAX_SECRET_SIZE: int = 511
 
-# sizeof(struct crypt_data), the work area crypt_rn() is given.
-_CRYPT_DATA_SIZE = 32768
+#: sizeof(libxcrypt's struct crypt_data), pinned to exactly 32768 bytes by its
+#: header: https://github.com/besser82/libxcrypt/blob/develop/lib/crypt.h.in
+_CRYPT_DATA_SIZE: int = 32768
 
 # hashcat's example hash for mode 36100, checked when the backend loads:
 # finding libcrypt doesn't mean it can do yescrypt (EL 8's libxcrypt 4.1.1 can't).
-_PROBE = ("hashcat", "$y$j9T$oJqQoBLMgF5$77xERSZazujSxPgj6nYmzH5r0O2HelZJUyfW.ta7vxD")
+_PROBE: tuple[str, str] = (
+    "hashcat",
+    "$y$j9T$oJqQoBLMgF5$77xERSZazujSxPgj6nYmzH5r0O2HelZJUyfW.ta7vxD",
+)
 
 
-def _crypt_rn(lib, secret, setting):
+def _crypt_rn(lib: ctypes.CDLL, secret: bytes, setting: bytes) -> bytes | None:
     """crypt_rn(), or None if libxcrypt refuses the setting or the secret."""
     data = ctypes.create_string_buffer(_CRYPT_DATA_SIZE)
     result = lib.crypt_rn(secret, setting, data, _CRYPT_DATA_SIZE)
@@ -54,7 +63,7 @@ def _crypt_rn(lib, secret, setting):
 
 
 @functools.cache
-def _load_libxcrypt():
+def _load_libxcrypt() -> ctypes.CDLL | None:
     """libxcrypt, if it's installed and can do yescrypt, else None."""
     name = ctypes.util.find_library("crypt")
     if name is None:
@@ -135,51 +144,54 @@ class yescrypt(  # type: ignore[misc]
     # ------------------------
     # PasswordHash
     # ------------------------
-    name = "yescrypt"
-    setting_kwds = ("salt", "salt_size", "rounds")
+    name: str = "yescrypt"
+    setting_kwds: tuple[str, ...] = ("salt", "salt_size", "rounds")
 
     # ------------------------
     # GenericHandler
     # ------------------------
-    ident = IDENT
-    checksum_chars = HASH64_CHARS
-    checksum_size = 43
+    ident: str = IDENT
+    checksum_chars: str = HASH64_CHARS
+    checksum_size: int = 43
 
     # ------------------------
     # HasRawSalt
     # ------------------------
-    default_salt_size = 16
-    min_salt_size = 1
-    max_salt_size = 64
+    default_salt_size: int = 16
+    min_salt_size: int = 1
+    max_salt_size: int = 64
 
     # ------------------------
     # HasRounds
     # ------------------------
-    default_rounds = 5
-    min_rounds = 1
-    max_rounds = 11
-    rounds_cost = "log2"
+    default_rounds: int = 5
+    min_rounds: int = 1
+    max_rounds: int = 11
+    rounds_cost: str = "log2"
 
     # ------------------------
     # instance attrs
     # ------------------------
     #: the parameter field of a parsed hash that no cost makes, else None
-    params = None
+    params: str | None = None
 
-    def __init__(self, params=None, **kwds):
-        if params is not None and params in _PARAMS_COST:
-            kwds["rounds"] = _PARAMS_COST[params]
-            params = None
-        elif params is not None:
-            # stands in for the cost these parameters don't have; reset below
-            kwds["rounds"] = self.min_rounds
+    def __init__(self, params: str | None = None, **kwds: Any) -> None:
+        if params is not None:
+            if kwds.get("rounds") is not None:
+                raise TypeError("'params' and 'rounds' are mutually exclusive")
+            if params in _PARAMS_COST:
+                kwds["rounds"] = _PARAMS_COST[params]
+                params = None
+            else:
+                # stands in for the cost these parameters don't have; reset below
+                kwds["rounds"] = self.min_rounds
         super().__init__(**kwds)
         if params is not None:
             self.params = params
             self.rounds = None
 
     @classmethod
-    def from_string(cls, hash):
+    def from_string(cls, hash: Any, **context: object) -> yescrypt:
         # $y$<params>$<salt>[$<checksum>]
         hash = to_unicode(hash, "ascii", "hash")
         if not hash.startswith(IDENT):
@@ -203,17 +215,17 @@ class yescrypt(  # type: ignore[misc]
             raise uh.exc.MalformedHashError(cls, "invalid salt")
         return cls(params=params, salt=raw, checksum=checksum or None)
 
-    def _setting(self):
-        params = self.params or COST_PARAMS[self.rounds - 1]
+    def _setting(self) -> str:
+        params = self.params or COST_PARAMS[cast("int", self.rounds) - 1]
         return f"{IDENT}{params}${h64.encode_bytes(self.salt).decode('ascii')}"
 
-    def to_string(self):
+    def to_string(self) -> str:
         return f"{self._setting()}${self.checksum or ''}"
 
-    def _calc_needs_update(self, **kwds):
+    def _calc_needs_update(self, secret: Any = None, **kwds: Any) -> bool:
         if self.params is not None:
             return True
-        return super()._calc_needs_update(**kwds)
+        return super()._calc_needs_update(secret=secret, **kwds)
 
     # ------------------------
     # backends
@@ -221,20 +233,25 @@ class yescrypt(  # type: ignore[misc]
     backends = ("libxcrypt",)
 
     @classmethod
-    def _load_backend_libxcrypt(cls):
+    def _load_backend_libxcrypt(cls) -> bool:
         if _load_libxcrypt() is None:
             return False
         cls._set_calc_checksum_backend(cls._calc_checksum_libxcrypt)
         return True
 
-    def _calc_checksum_libxcrypt(self, secret):
+    def _calc_checksum_libxcrypt(self, secret: str | bytes) -> str:
         secret = to_bytes(secret, "utf-8", param="secret")
         if b"\x00" in secret:
             raise uh.exc.NullPasswordError(self)
         if len(secret) > MAX_SECRET_SIZE:
-            raise uh.exc.PasswordSizeError(MAX_SECRET_SIZE)
+            raise uh.exc.PasswordSizeError(
+                MAX_SECRET_SIZE,
+                msg=f"password too long ({self.name} allows at most {MAX_SECRET_SIZE} bytes)",
+            )
         setting = self._setting().encode("ascii")
-        result = _crypt_rn(_load_libxcrypt(), secret, setting)
+        lib = _load_libxcrypt()
+        assert lib is not None, "libxcrypt backend loaded without a usable library"
+        result = _crypt_rn(lib, secret, setting)
         if result is None:
             raise uh.exc.MalformedHashError(self, "parameters libxcrypt doesn't accept")
         return result[len(setting) + 1 :].decode("ascii")

@@ -135,7 +135,12 @@ def test_parameters_libxcrypt_refuses(handler):
         )
 
 
+def test_params_rounds_conflict():
+    with pytest.raises(TypeError, match="mutually exclusive"):
+        hash.yescrypt(params="j9T", rounds=8)
+
+
 def test_secret_size(handler):
-    with pytest.raises(exc.PasswordSizeError) as info:
+    with pytest.raises(exc.PasswordSizeError, match="too long") as info:
         handler.hash("a" * 512)
     assert info.value.max_size == 511

@@ -1,0 +1,16 @@
+FROM python:3.14-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir uv
+
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --frozen --all-extras --all-groups --no-install-project
+
+COPY passlib/ passlib/
+COPY tests/ tests/
+COPY README.md ./
+
+
+ENTRYPOINT ["uv", "run"]
+CMD ["pytest", "-n", "auto", "--cov"]

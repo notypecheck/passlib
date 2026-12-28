@@ -39,8 +39,7 @@ print(yescrypt.verify("letmein", hash))
     This class has one backend, `libxcrypt`: libxcrypt's `crypt_rn()` through
     `ctypes`, from `libcrypt.so.1` or `libcrypt.so.2`. It is used only if a known
     hash verifies when it loads, since not every libxcrypt build has yescrypt
-    (EL 8's 4.1.1 doesn't). Without it, hashing and verifying raise
-    `MissingBackendError`.
+    (EL 8's 4.1.1 doesn't). Without it hashing and verifying raises `MissingBackendError`.
 
     libxcrypt takes passwords of up to 511 bytes, and none with NUL bytes; longer
     ones raise `PasswordSizeError`.
