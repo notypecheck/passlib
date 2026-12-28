@@ -1,5 +1,9 @@
 """Juniper Junos "$9$" reversible encoding"""
 
+from __future__ import annotations
+
+from typing import Any, cast
+
 import passlib.utils.handlers as uh
 from passlib.utils import to_unicode
 
@@ -7,20 +11,22 @@ __all__ = [
     "junos9",
 ]
 
-_FAMILIES = (
+_FAMILIES: tuple[str, ...] = (
     "QzF3n6/9CAtpu0O",
     "B1IREhcSyrleKvMW8LXx",
     "7N-dVbwsY2g4oaJZGUDj",
     "iHkq.mPf5T",
 )
-_ALPHABET = "".join(_FAMILIES)
-_INDEX = {c: i for i, c in enumerate(_ALPHABET)}
+_ALPHABET: str = "".join(_FAMILIES)
+_INDEX: dict[str, int] = {c: i for i, c in enumerate(_ALPHABET)}
 
 #: number of random characters following the salt character
-_EXTRA = {c: 3 - i for i, family in enumerate(_FAMILIES) for c in family}
+_EXTRA: dict[str, int] = {
+    c: 3 - i for i, family in enumerate(_FAMILIES) for c in family
+}
 
 #: weights of the characters encoding each byte of the secret, used in turn
-_ENCODING = (
+_ENCODING: tuple[tuple[int, ...], ...] = (
     (1, 4, 32),
     (1, 16, 32),
     (1, 8, 32),
@@ -52,13 +58,17 @@ class junos9(uh.GenericHandler):
     .. versionadded:: 1.10
     """
 
-    name = "junos9"
-    setting_kwds = ("salt",)
-    ident = "$9$"
-    checksum_chars = _ALPHABET
+    name: str = "junos9"
+    setting_kwds: tuple[str, ...] = ("salt",)
+    ident: str = "$9$"
+    checksum_chars: str = _ALPHABET
+
+    salt: str
 
     @classmethod
-    def using(cls, salt=None, **kwds):
+    def using(  # type: ignore[override]
+        cls, salt: str | None = None, **kwds: Any
+    ) -> type[junos9]:
         subcls = super().using(**kwds)
         if salt is not None:
             salt = subcls._norm_salt(salt)
@@ -66,13 +76,13 @@ class junos9(uh.GenericHandler):
         return subcls
 
     @classmethod
-    def identify(cls, hash):
+    def identify(cls, hash: Any) -> bool:
         # cisco_type9 hashes start with "$9$" too, but have a second "$"
         hash = uh.to_unicode_for_identify(hash)
         return hash.startswith(cls.ident) and "$" not in hash[len(cls.ident) :]
 
     @classmethod
-    def from_string(cls, hash):
+    def from_string(cls, hash: Any, **context: object) -> junos9:
         hash = to_unicode(hash, "ascii", "hash")
         if not hash.startswith(cls.ident):
             raise uh.exc.InvalidHashError(cls)
@@ -84,7 +94,7 @@ class junos9(uh.GenericHandler):
             raise uh.exc.MalformedHashError(cls)
         return cls(salt=data[:size], checksum=data[size:])
 
-    def __init__(self, salt=None, **kwds):
+    def __init__(self, salt: str | None = None, **kwds: Any) -> None:
         super().__init__(**kwds)
         if salt is not None:
             salt = self._norm_salt(salt)
@@ -96,7 +106,7 @@ class junos9(uh.GenericHandler):
         self.salt = salt
 
     @classmethod
-    def _norm_salt(cls, salt):
+    def _norm_salt(cls, salt: Any) -> str:
         if not isinstance(salt, str):
             raise uh.exc.ExpectedTypeError(salt, "str", "salt")
         if (
@@ -108,11 +118,11 @@ class junos9(uh.GenericHandler):
         return salt
 
     @staticmethod
-    def _generate_salt():
+    def _generate_salt() -> str:
         first = uh.rng.choice(_ALPHABET)
         return first + "".join(uh.rng.choice(_ALPHABET) for _ in range(_EXTRA[first]))
 
-    def _norm_checksum(self, checksum, relaxed=False):
+    def _norm_checksum(self, checksum: Any, relaxed: bool = False) -> str:
         checksum = super()._norm_checksum(checksum, relaxed=relaxed)
         size, idx = len(checksum), 0
         while size > 0:
@@ -122,10 +132,10 @@ class junos9(uh.GenericHandler):
             raise uh.exc.MalformedHashError(self.__class__, "truncated checksum")
         return checksum
 
-    def to_string(self):
+    def to_string(self) -> str:
         return f"{self.ident}{self.salt}{self.checksum}"
 
-    def _calc_checksum(self, secret):
+    def _calc_checksum(self, secret: str | bytes) -> str:
         if isinstance(secret, str):
             secret = secret.encode("utf-8")
         previous = _INDEX[self.salt[0]]
@@ -141,7 +151,7 @@ class junos9(uh.GenericHandler):
         return "".join(out)
 
     @classmethod
-    def decode(cls, hash, encoding="utf-8"):
+    def decode(cls, hash: Any, encoding: str | None = "utf-8") -> str | bytes:
         """decode hash, returning original password.
 
         :arg hash: encoded password
@@ -150,7 +160,7 @@ class junos9(uh.GenericHandler):
         """
         self = cls.from_string(hash)
         previous = _INDEX[self.salt[0]]
-        chars = [_INDEX[c] for c in self.checksum]
+        chars = [_INDEX[c] for c in cast("str", self.checksum)]
         raw = bytearray()
         while chars:
             weights = _ENCODING[len(raw) % len(_ENCODING)]
@@ -162,5 +172,5 @@ class junos9(uh.GenericHandler):
                 raise uh.exc.MalformedHashError(cls, "invalid checksum")
             raw.append(value)
             chars = chars[len(weights) :]
-        raw = bytes(raw)
-        return raw.decode(encoding) if encoding else raw
+        data = bytes(raw)
+        return data.decode(encoding) if encoding else data

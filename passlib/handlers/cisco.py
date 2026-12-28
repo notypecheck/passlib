@@ -1,9 +1,12 @@
 """Cisco password hashes"""
 
+from __future__ import annotations
+
 import binascii
 from base64 import b64decode, b64encode
 from binascii import hexlify, unhexlify
 from hashlib import md5
+from typing import Any, cast
 from warnings import warn
 
 import passlib.utils.handlers as uh
@@ -408,30 +411,36 @@ class cisco_type7(uh.GenericHandler):
 class _CiscoSaltedHash(uh.TruncateMixin, uh.HasSalt, uh.GenericHandler):  # type: ignore[misc]
     """Common code for cisco_type8 and cisco_type9."""
 
-    setting_kwds = ("salt", "truncate_error")
-    checksum_chars = uh.HASH64_CHARS
-    checksum_size = 43
+    setting_kwds: tuple[str, ...] = ("salt", "truncate_error")
+    checksum_chars: str = uh.HASH64_CHARS
+    checksum_size: int = 43
 
-    salt_chars = uh.HASH64_CHARS
-    min_salt_size = max_salt_size = 14
+    salt_chars: str = uh.HASH64_CHARS
+    min_salt_size: int = 14
+    max_salt_size: int = 14
 
     # IOS XE 17.15 hashes only the first 127 bytes of a longer password.
-    truncate_size = 127
+    truncate_size: int = 127
+
+    @staticmethod
+    def _derive(secret: bytes, salt: bytes) -> bytes:
+        raise NotImplementedError
 
     @classmethod
-    def from_string(cls, hash):
+    def from_string(cls, hash: Any, **context: object) -> _CiscoSaltedHash:
         salt, chk = uh.parse_mc2(hash, cls.ident, handler=cls)
         return cls(salt=salt, checksum=chk)
 
-    def to_string(self):
+    def to_string(self) -> str:
         return uh.render_mc2(self.ident, self.salt, self.checksum)
 
-    def _calc_checksum(self, secret):
+    def _calc_checksum(self, secret: str | bytes) -> str:
         if isinstance(secret, str):
             secret = secret.encode("utf-8")
         if self.use_defaults:
             self._check_truncate_policy(secret)
-        key = self._derive(secret[: self.truncate_size], self.salt.encode("ascii"))
+        salt = cast("str", self.salt)
+        key = self._derive(secret[: self.truncate_size], salt.encode("ascii"))
         return h64big.encode_bytes(key).decode("ascii")
 
 
@@ -458,11 +467,11 @@ class cisco_type8(_CiscoSaltedHash):
     .. versionadded:: 1.10
     """
 
-    name = "cisco_type8"
-    ident = "$8$"
+    name: str = "cisco_type8"
+    ident: str = "$8$"
 
     @staticmethod
-    def _derive(secret, salt):
+    def _derive(secret: bytes, salt: bytes) -> bytes:
         return pbkdf2_hmac("sha256", secret, salt, 20000, 32)
 
 
@@ -489,17 +498,17 @@ class cisco_type9(_CiscoSaltedHash):
     .. versionadded:: 1.10
     """
 
-    name = "cisco_type9"
-    ident = "$9$"
+    name: str = "cisco_type9"
+    ident: str = "$9$"
 
     @classmethod
-    def identify(cls, hash):
+    def identify(cls, hash: Any) -> bool:
         # junos9 secrets start with "$9$" too, but have no second "$"
         hash = uh.to_unicode_for_identify(hash)
         return hash.startswith(cls.ident) and "$" in hash[len(cls.ident) :]
 
     @staticmethod
-    def _derive(secret, salt):
+    def _derive(secret: bytes, salt: bytes) -> bytes:
         return _scrypt(secret, salt, 16384, 1, 1, 32)
 
 
@@ -522,17 +531,18 @@ class cisco_convoluted_type9(uh.HasSalt, uh.GenericHandler):  # type: ignore[mis
     .. versionadded:: 1.10
     """
 
-    name = "cisco_convoluted_type9"
-    ident = "$14$"
-    setting_kwds = ("salt",)
-    checksum_chars = uh.HASH64_CHARS
-    checksum_size = 43
+    name: str = "cisco_convoluted_type9"
+    ident: str = "$14$"
+    setting_kwds: tuple[str, ...] = ("salt",)
+    checksum_chars: str = uh.HASH64_CHARS
+    checksum_size: int = 43
 
-    salt_chars = uh.HASH64_CHARS
-    min_salt_size = max_salt_size = 18
+    salt_chars: str = uh.HASH64_CHARS
+    min_salt_size: int = 18
+    max_salt_size: int = 18
 
     @classmethod
-    def from_string(cls, hash):
+    def from_string(cls, hash: Any, **context: object) -> cisco_convoluted_type9:
         hash = to_unicode(hash, "ascii", "hash")
         if not hash.startswith(cls.ident):
             raise uh.exc.InvalidHashError(cls)
@@ -542,14 +552,16 @@ class cisco_convoluted_type9(uh.HasSalt, uh.GenericHandler):  # type: ignore[mis
         md5_salt, salt, chk = parts
         return cls(salt=md5_salt + salt, checksum=chk)
 
-    def to_string(self):
-        return f"{self.ident}{self.salt[:4]}${self.salt[4:]}${self.checksum}"
+    def to_string(self) -> str:
+        salt = cast("str", self.salt)
+        return f"{self.ident}{salt[:4]}${salt[4:]}${self.checksum}"
 
-    def _calc_checksum(self, secret):
+    def _calc_checksum(self, secret: str | bytes) -> str:
         if isinstance(secret, str):
             secret = secret.encode("utf-8")
-        type5 = md5_crypt.using(salt=self.salt[:4]).hash(secret)
-        key = cisco_type9._derive(type5.encode("ascii"), self.salt[4:].encode("ascii"))
+        salt = cast("str", self.salt)
+        type5 = md5_crypt.using(salt=salt[:4]).hash(secret)
+        key = cisco_type9._derive(type5.encode("ascii"), salt[4:].encode("ascii"))
         return h64big.encode_bytes(key).decode("ascii")
 
 
@@ -585,26 +597,28 @@ class cisco_asa_pbkdf2(  # type: ignore[misc]
     .. versionadded:: 1.10
     """
 
-    name = "cisco_asa_pbkdf2"
-    ident = "$sha512$"
-    setting_kwds = ("salt", "rounds")
+    name: str = "cisco_asa_pbkdf2"
+    ident: str = "$sha512$"
+    setting_kwds: tuple[str, ...] = ("salt", "rounds")
 
     # ASA 9.24 refuses a password longer than 127 bytes.
-    truncate_size = 127
-    truncate_error = True
-    truncate_verify_reject = True
+    truncate_size: int = 127
+    truncate_error: bool = True
+    truncate_verify_reject: bool = True
 
-    checksum_size = 16
+    checksum_size: int = 16
 
-    min_salt_size = max_salt_size = default_salt_size = 16
+    min_salt_size: int = 16
+    max_salt_size: int = 16
+    default_salt_size: int = 16
 
-    default_rounds = 5000
-    min_rounds = 1
-    max_rounds = 0xFFFFFFFF
-    rounds_cost = "linear"
+    default_rounds: int = 5000
+    min_rounds: int = 1
+    max_rounds: int = 0xFFFFFFFF
+    rounds_cost: str = "linear"
 
     @classmethod
-    def _decode(cls, value, size):
+    def _decode(cls, value: str, size: int) -> bytes:
         try:
             data = b64decode(value.encode("ascii"), validate=True)
         except (binascii.Error, UnicodeEncodeError):
@@ -614,19 +628,19 @@ class cisco_asa_pbkdf2(  # type: ignore[misc]
         return data
 
     @classmethod
-    def from_string(cls, hash):
+    def from_string(cls, hash: Any, **context: object) -> cisco_asa_pbkdf2:
         rounds, salt, chk = uh.parse_mc3(hash, cls.ident, handler=cls)
         salt = cls._decode(salt, cls.max_salt_size)
         if chk:
             chk = cls._decode(chk, cls.checksum_size)
         return cls(rounds=rounds, salt=salt, checksum=chk)
 
-    def to_string(self):
-        salt = b64encode(self.salt).decode("ascii")
-        chk = b64encode(self.checksum).decode("ascii")
+    def to_string(self) -> str:
+        salt = b64encode(cast("bytes", self.salt)).decode("ascii")
+        chk = b64encode(cast("bytes", self.checksum)).decode("ascii")
         return uh.render_mc3(self.ident, self.rounds, salt, chk)
 
-    def _calc_checksum(self, secret):
+    def _calc_checksum(self, secret: str | bytes) -> bytes:
         if isinstance(secret, str):
             secret = secret.encode("utf-8")
         if self.use_defaults and len(secret) > self.truncate_size:
@@ -636,6 +650,6 @@ class cisco_asa_pbkdf2(  # type: ignore[misc]
                 msg="Password too long (%s allows at most %d bytes)"
                 % (self.name, self.truncate_size),
             )
-        return pbkdf2_hmac("sha512", secret, self.salt, self.rounds, 64)[
-            : self.checksum_size
-        ]
+        salt = cast("bytes", self.salt)
+        rounds = cast("int", self.rounds)
+        return pbkdf2_hmac("sha512", secret, salt, rounds, 64)[: self.checksum_size]
