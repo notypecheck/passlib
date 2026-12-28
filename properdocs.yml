@@ -136,12 +136,17 @@ nav:
     - msdcc2: api/passlib.hash.msdcc2.md
   - Cisco Hashes:
     - cisco_type7: api/passlib.hash.cisco_type7.md
+    - cisco_type8: api/passlib.hash.cisco_type8.md
+    - cisco_type9: api/passlib.hash.cisco_type9.md
+    - cisco_convoluted_type9: api/passlib.hash.cisco_convoluted_type9.md
     - cisco_pix: api/passlib.hash.cisco_pix.md
     - cisco_asa: api/passlib.hash.cisco_asa.md
+    - cisco_asa_pbkdf2: api/passlib.hash.cisco_asa_pbkdf2.md
   - Other Hashes:
     - django_std: api/passlib.hash.django_std.md
     - grub_pbkdf2_sha512: api/passlib.hash.grub_pbkdf2_sha512.md
     - hex_digests: api/passlib.hash.hex_digests.md
+    - junos9: api/passlib.hash.junos9.md
     - plaintext: api/passlib.hash.plaintext.md
   - Internal Modules:
     - passlib.crypto: api/passlib.crypto.md

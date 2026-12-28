@@ -713,7 +713,9 @@ def pbkdf1(digest, secret, salt, rounds, keylen=None):
     return block[:keylen]
 
 
-def pbkdf2_hmac(digest: bytes, secret: bytes, salt: bytes, rounds: int, keylen=None):
+def pbkdf2_hmac(
+    digest: str | bytes, secret: bytes, salt: bytes, rounds: int, keylen=None
+):
     """pkcs#5 password-based key derivation v2.0 using HMAC + arbitrary digest.
 
     :arg digest:

@@ -171,6 +171,9 @@ The following hashes are used in various places on Cisco IOS, and
 are usually referred to by a Cisco-assigned "type" code:
 
 - [`passlib.hash.cisco_type7`](passlib.hash.cisco_type7.md)
+- [`passlib.hash.cisco_type8`](passlib.hash.cisco_type8.md)
+- [`passlib.hash.cisco_type9`](passlib.hash.cisco_type9.md)
+- [`passlib.hash.cisco_convoluted_type9`](passlib.hash.cisco_convoluted_type9.md)
 
 - [`md5_crypt`](passlib.hash.md5_crypt.md) -- "Type 5" hashes are actually just the standard
   Unix MD5-Crypt hash, the format is identical.
@@ -178,11 +181,14 @@ are usually referred to by a Cisco-assigned "type" code:
 - [`cisco_type7`](passlib.hash.cisco_type7.md) -- "Type 7" isn't actually a hash,
   but a reversible encoding designed to obscure passwords from idle view.
 
-- "Type 8" hashes are based on PBKDF2-HMAC-SHA256;
-  but not currently supported by passlib (`#87`).
+- [`cisco_type8`](passlib.hash.cisco_type8.md) -- "Type 8" hashes
+  are based on PBKDF2-HMAC-SHA256.
 
-- "Type 9" hashes are based on scrypt;
-  but not currently supported by passlib (`#87`).
+- [`cisco_type9`](passlib.hash.cisco_type9.md) -- "Type 9" hashes
+  are based on scrypt.
+
+- [`cisco_convoluted_type9`](passlib.hash.cisco_convoluted_type9.md) --
+  "convoluted Type 9" hashes (`$14$`) are Type 9 hashes of a Type 5 hash.
 
 **Cisco PIX & ASA**
 
@@ -192,6 +198,7 @@ they occur in.  The following are known & handled by passlib:
 
 - [`passlib.hash.cisco_pix`](passlib.hash.cisco_pix.md)
 - [`passlib.hash.cisco_asa`](passlib.hash.cisco_asa.md)
+- [`passlib.hash.cisco_asa_pbkdf2`](passlib.hash.cisco_asa_pbkdf2.md)
 
 - [`cisco_pix`](passlib.hash.cisco_pix.md) -- PIX "encrypted" hashes
   use a simple unsalted MD5-based algorithm.
@@ -203,9 +210,8 @@ they occur in.  The following are known & handled by passlib:
   are the same as `passlib.hash.nthash`,
   except that they use base64 encoding rather than hexadecimal.
 
-- ASA 9.5 added support for "pbkdf2" hashes
-  (based on PBKDF2-HMAC-SHA512); which aren't currently supported
-  by passlib (`#87`).
+- [`cisco_asa_pbkdf2`](passlib.hash.cisco_asa_pbkdf2.md) -- ASA "pbkdf2" hashes
+  are based on PBKDF2-HMAC-SHA512.
 
 ## Other Hashes
 
@@ -216,6 +222,7 @@ in one of the above categories:
 - [`passlib.hash.django_std`](passlib.hash.django_std.md)
 - [`passlib.hash.grub_pbkdf2_sha512`](passlib.hash.grub_pbkdf2_sha512.md)
 - [`passlib.hash.hex_digests`](passlib.hash.hex_digests.md)
+- [`passlib.hash.junos9`](passlib.hash.junos9.md)
 - [`passlib.hash.plaintext`](passlib.hash.plaintext.md)
 
 [^openldap]: OpenLDAP homepage - <http://www.openldap.org/>.
