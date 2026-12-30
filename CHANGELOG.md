@@ -1,3 +1,14 @@
+## 1.10.0 (2026-12-30)
+
+### Feat
+
+- **yescrypt**: add yescrypt handler using libxcrypt
+
+### Fix
+
+- use all 8 bits of entropy per byte in `getrandbytes`
+- **yescrypt**: reject conflicting params and rounds kwargs
+
 ## 1.9.6 (2026-12-03)
 
 ### Refactor
