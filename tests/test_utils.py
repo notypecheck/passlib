@@ -98,6 +98,24 @@ class MiscTest(TestCase):
         assert len(b) == 10
         assert a != b
 
+    def test_getrandbytes_uses_every_bit(self):
+        """getrandbytes() -- each bit of the random value ends up in the result"""
+        from passlib.utils import getrandbytes
+
+        class FixedRandom:
+            def __init__(self, value):
+                self.value = value
+
+            def getrandbits(self, count):
+                return self.value
+
+        for size in (1, 2, 16, 20):
+            results = {
+                getrandbytes(FixedRandom(1 << bit), size) for bit in range(8 * size)
+            }
+            assert len(results) == 8 * size
+            assert bytes(size) not in results
+
     @run_with_fixed_seeds(count=1024)
     def test_getrandstr(self, seed):
         """getrandstr()"""
